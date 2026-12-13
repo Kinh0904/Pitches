@@ -19,8 +19,25 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapGet("/api/schedule/health", async (ConnectDB database, CancellationToken cancellationToken) =>
+{
+    try
+    {
+        await database.TestConnectionAsync(cancellationToken);
+        return Results.Ok(new { status = "healthy", database = "FieldFootsDb" });
+    }
+    catch
+    {
+        return Results.Problem(
+            title: "Không thể kết nối tới cơ sở dữ liệu.",
+            statusCode: StatusCodes.Status503ServiceUnavailable);
+    }
+});
 
 app.Run();
