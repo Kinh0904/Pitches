@@ -1,0 +1,6 @@
+@Pitchs_HostAddress = http://localhost:5048
+
+GET {{Pitchs_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
