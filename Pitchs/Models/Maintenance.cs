@@ -1,11 +1,13 @@
-namespace Pitchs.Models
+namespace FieldFootsApi.Models;
+
+/// <summary>
+/// Lịch khóa bảo trì sân (bảng Maintenances).
+/// </summary>
+public class Maintenance
 {
-    public class Maintenance
-    {
-        private String maintenanceID { get; set; } = String.Empty;
-        private String pitchID { get; set; } = String.Empty;
-        private String date { get; set; } = String.Empty;
-        private String slotIDs { get; set; } = String.Empty;
-        private String reason { get; set; } = String.Empty;
-    }
+    public string Id { get; set; } = string.Empty;
+    public string PitchId { get; set; } = string.Empty;
+    public string Date { get; set; } = string.Empty;
+    public List<string> SlotIds { get; set; } = new();
+    public string Reason { get; set; } = string.Empty;
 }

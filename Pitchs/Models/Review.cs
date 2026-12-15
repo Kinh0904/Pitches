@@ -1,16 +1,18 @@
-namespace Pitchs.Models
+namespace FieldFootsApi.Models;
+
+/// <summary>
+/// Đánh giá chất lượng sân của khách và phản hồi từ Quản lý (bảng Reviews).
+/// </summary>
+public class Review
 {
-    public class Review
-    {
-        private String reviewID { get; set; } = String.Empty;
-        private String bookingID { get; set; } = String.Empty;
-        private String pitchID { get; set; } = String.Empty;
-        private String userName { get; set; } = String.Empty;
-        private int stars { get; set; }
-        private String comment { get; set; } = String.Empty;
-        private String createdAt { get; set; } = String.Empty;
-        private String reply { get; set; } = String.Empty;
-        private String repliedBy { get; set; } = String.Empty;
-        private String repliedAt { get; set; } = String.Empty;
-    }
+    public string Id { get; set; } = string.Empty;
+    public string BookingId { get; set; } = string.Empty;
+    public string PitchId { get; set; } = string.Empty;
+    public string UserName { get; set; } = string.Empty;
+    public int Stars { get; set; } = 5;
+    public string Comment { get; set; } = string.Empty;
+    public string CreatedAt { get; set; } = string.Empty;
+    public string Reply { get; set; } = string.Empty;
+    public string RepliedBy { get; set; } = string.Empty;
+    public string RepliedAt { get; set; } = string.Empty;
 }

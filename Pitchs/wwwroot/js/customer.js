@@ -426,7 +426,7 @@
       toggleBookingServices: function () { ui.showAllBookingServices = !ui.showAllBookingServices; render(); },
       goToBooking: function (mode) {
         if (ui.isGuest) {
-          window.location.href = 'index.html';
+          window.location.href = '/home';
           return;
         }
         var user = getUser();
@@ -468,7 +468,7 @@
       },
       setPayOption: function (opt) { ui.bookingDraft.payOption = opt; render(); },
       submitCustomerBooking: function () {
-        if (ui.isGuest) { window.location.href = 'index.html'; return; }
+        if (ui.isGuest) { window.location.href = '/home'; return; }
         var user = getUser();
         if (user && user.locked) { Common.showToast('Tài khoản của bạn đang bị khóa (UC21)!', 'red'); return; }
         var sel = ui.selectedSlot, pitch = Common.getPitch(state, sel.pitchId), slot = Common.getSlot(state, sel.slotId), draft = ui.bookingDraft;

@@ -1,16 +1,18 @@
-namespace Pitchs.Models
+namespace FieldFootsApi.Models;
+
+/// <summary>
+/// Sân bóng trong khu vận động (bảng Pitches).
+/// </summary>
+public class Pitch
 {
-    public class Pitch
-    {
-        private String pitchID { get; set; } = String.Empty;
-        private String name { get; set; } = String.Empty;
-        private String type { get; set; } = String.Empty;
-        private String typeLabel { get; set; } = String.Empty;
-        private String surface { get; set; } = String.Empty;
-        private bool isMerged { get; set; }
-        private String mergedFrom { get; set; } = String.Empty;
-        private bool active { get; set; }
-        private double rating { get; set; }
-        private int reviewCount { get; set; }
-    }
+    public string Id { get; set; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
+    public string Type { get; set; } = "San5";
+    public string TypeLabel { get; set; } = string.Empty;
+    public string Surface { get; set; } = string.Empty;
+    public bool IsMerged { get; set; }
+    public List<string> MergedFrom { get; set; } = new();
+    public bool Active { get; set; } = true;
+    public double Rating { get; set; } = 5.0;
+    public int ReviewCount { get; set; }
 }

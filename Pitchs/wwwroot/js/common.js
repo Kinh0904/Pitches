@@ -1203,9 +1203,9 @@
       simulateWebhookSuccess: function (bookingId) { simulateWebhookSuccess(getState(), bookingId); },
       expireHoldingNow: function (bookingId) { expireHoldingNow(getState(), bookingId); },
       openInvoiceModal: function (bookingId) { openInvoiceModal(getState(), bookingId); },
-      enterAsGuest: function () { window.location.href = 'customer.html?guest=1'; },
-      goToLogin: function (tab) { window.location.href = tab ? ('index.html?tab=' + encodeURIComponent(tab)) : 'index.html'; },
-      logout: function () { window.location.href = 'index.html'; },
+      enterAsGuest: function () { window.location.href = '/customer?guest=1'; },
+      goToLogin: function (tab) { window.location.href = tab ? ('/home?tab=' + encodeURIComponent(tab)) : '/home'; },
+      logout: function () { window.location.href = '/home'; },
       toggleChat: function () {
         chatState.open = !chatState.open;
         renderChatbot();

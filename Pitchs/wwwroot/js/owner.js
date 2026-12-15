@@ -9,6 +9,19 @@
 
   var state = Store.loadState();
 
+  function postXmlJson(path, body) {
+    return fetch(path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    }).then(function (response) {
+      return response.json().catch(function () { return {}; }).then(function (data) {
+        if (!response.ok) throw new Error(data.thongBao || data.error || 'Máy chủ từ chối yêu cầu XML.');
+        return data;
+      });
+    });
+  }
+
   var ui = {
     ownerTab: 'dashboard', // 'dashboard' | 'config' | 'xml'
     xpathInput: "//San[@loai='San11']/KhungGio[@trangThai='TRONG']",
@@ -140,7 +153,7 @@
       : '<div style="background:#ecfdf5;border:1px solid #6ee7b7;border-radius:9px;padding:10px;margin-top:8px;font-size:12px;"><strong>Tìm thấy ' + ui.xpathResult.count + ' kết quả:</strong><pre style="margin-top:6px;white-space:pre-wrap;font-family:Consolas,monospace;color:#064e3b;">' + esc(ui.xpathResult.items.join('\n') || '(Không có node khớp)') + '</pre></div>') : '';
 
     return (
-      '<div class="grid-2"><div class="ops-card"><div class="card-header"><div class="card-title">1. Cấu hình Hệ thống (XML + XSD Validation)</div><div style="display:flex;gap:6px;"><button class="btn btn-sm btn-primary" onclick="window.PitchPro.App.validateXmlConfig()">✓ Kiểm tra XSD</button><button class="btn btn-sm btn-outline" onclick="window.PitchPro.App.downloadConfigXml()">⬇ Tải .xml</button></div></div><textarea id="xml-cfg-editor" class="xml-code" oninput="window.PitchPro.App.onXmlDraftInput(this.value)">' + esc(cfgXml) + '</textarea>' + valHtml + '</div>' +
+      '<div class="grid-2"><div class="ops-card"><div class="card-header"><div class="card-title">1. Cấu hình Hệ thống (XML + XSD Validation)</div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn btn-sm btn-primary" onclick="window.PitchPro.App.validateXmlConfig()">✓ Kiểm tra XSD</button><button class="btn btn-sm btn-outline" onclick="window.PitchPro.App.loadXmlConfigFromServer()">↻ Nạp từ SQL</button><button class="btn btn-sm btn-outline" onclick="window.PitchPro.App.applyXmlConfigToServer()">⬆ Áp dụng vào SQL</button><button class="btn btn-sm btn-outline" onclick="window.PitchPro.App.downloadConfigXml()">⬇ Tải .xml</button></div></div><textarea id="xml-cfg-editor" class="xml-code" oninput="window.PitchPro.App.onXmlDraftInput(this.value)">' + esc(cfgXml) + '</textarea>' + valHtml + '</div>' +
       '<div class="ops-card"><div class="card-header"><div class="card-title">2. Truy vấn Lịch trống bằng XPath trực tiếp</div><button class="btn btn-sm btn-outline" onclick="window.PitchPro.App.downloadScheduleXml()">⬇ Tải lich_san.xml</button></div><div style="display:flex;gap:8px;margin-bottom:8px;"><input id="xpath-expr" class="input" value="' + esc(ui.xpathInput) + '" /><button class="btn btn-blue" onclick="window.PitchPro.App.execXPath()">Chạy XPath</button></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;"><button class="btn btn-sm btn-ghost-dark" onclick="window.PitchPro.App.presetXPath(\'//San[@loai=\\\'San11\\\']/KhungGio[@trangThai=\\\'TRONG\\\']\')">Sân 11 còn trống</button><button class="btn btn-sm btn-ghost-dark" onclick="window.PitchPro.App.presetXPath(\'//San[@loai=\\\'San7\\\']/KhungGio[@trangThai=\\\'TRONG\\\']\')">Sân 7 còn trống</button><button class="btn btn-sm btn-ghost-dark" onclick="window.PitchPro.App.presetXPath(\'//KhungGio[@trangThai=\\\'BAO_TRI\\\']\')">Slot bảo trì</button><button class="btn btn-sm btn-ghost-dark" onclick="window.PitchPro.App.presetXPath(\'count(//KhungGio[@trangThai=\\\'TRONG\\\'])\')">Đếm tổng slot trống</button></div>' + xpResHtml + '<details style="margin-top:10px;"><summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:#475569;">Xem dữ liệu lich_san.xml (' + esc(state.activeDate) + ')</summary><textarea class="xml-code" style="min-height:170px;margin-top:8px;" readonly>' + esc(schXml) + '</textarea></details></div></div>'
     );
   }
@@ -437,12 +450,52 @@
         render();
       },
       onXmlDraftInput: function (val) { ui.xmlConfigDraft = val; },
-      validateXmlConfig: function () { var xml = ui.xmlConfigDraft !== null ? ui.xmlConfigDraft : XmlEngine.buildConfigXml(state); ui.xmlValidationResult = XmlEngine.validateConfigXml(xml); render(); },
+      validateXmlConfig: function () {
+        var xml = ui.xmlConfigDraft !== null ? ui.xmlConfigDraft : XmlEngine.buildConfigXml(state);
+        postXmlJson('/api/xml/validate', { xmlContent: xml }).then(function (result) {
+          ui.xmlValidationResult = { valid: result.valid, errors: result.errors || [] };
+          render();
+        }).catch(function (error) { Common.showToast(error.message, 'red'); });
+      },
+      loadXmlConfigFromServer: function () {
+        fetch('/api/xml/config').then(function (response) {
+          if (!response.ok) throw new Error('Không thể tải cấu hình XML từ máy chủ.');
+          return response.text();
+        }).then(function (xml) {
+          ui.xmlConfigDraft = xml;
+          ui.xmlValidationResult = null;
+          render();
+          Common.showToast('Đã nạp cấu hình XML hiện tại từ SQL Server.');
+        }).catch(function (error) { Common.showToast(error.message, 'red'); });
+      },
+      applyXmlConfigToServer: function () {
+        var editor = document.getElementById('xml-cfg-editor');
+        var xml = editor ? editor.value : (ui.xmlConfigDraft !== null ? ui.xmlConfigDraft : XmlEngine.buildConfigXml(state));
+        ui.xmlConfigDraft = xml;
+        postXmlJson('/api/xml/config/import', { xmlContent: xml }).then(function (result) {
+          ui.xmlValidationResult = { valid: true, errors: [] };
+          render();
+          Common.showToast(result.thongBao || 'Đã áp dụng cấu hình XML vào SQL Server.');
+        }).catch(function (error) { Common.showToast(error.message, 'red'); });
+      },
       downloadConfigXml: function () { XmlEngine.downloadXml('cau_hinh_san_bong.xml', ui.xmlConfigDraft !== null ? ui.xmlConfigDraft : XmlEngine.buildConfigXml(state)); },
       downloadScheduleXml: function () { XmlEngine.downloadXml('lich_san_' + state.activeDate + '.xml', XmlEngine.buildScheduleXml(state, state.activeDate)); },
       downloadRevenueReport: function () { XmlEngine.downloadXml('BaoCaoDoanhThu_PitchPro.xml', XmlEngine.buildRevenueReportXml(state)); },
-      presetXPath: function (expr) { ui.xpathInput = expr; ui.xpathResult = XmlEngine.runXPathQuery(XmlEngine.buildScheduleXml(state, state.activeDate), expr); render(); },
-      execXPath: function () { var inp = document.getElementById('xpath-expr'); ui.xpathInput = inp ? inp.value : ui.xpathInput; ui.xpathResult = XmlEngine.runXPathQuery(XmlEngine.buildScheduleXml(state, state.activeDate), ui.xpathInput); render(); }
+      presetXPath: function (expr) {
+        ui.xpathInput = expr;
+        postXmlJson('/api/xml/xpath', { date: state.activeDate, xpath: expr }).then(function (result) {
+          ui.xpathResult = { ok: result.ok, count: result.count, items: result.items || [] };
+          render();
+        }).catch(function (error) { ui.xpathResult = { ok: false, error: error.message }; render(); });
+      },
+      execXPath: function () {
+        var inp = document.getElementById('xpath-expr');
+        ui.xpathInput = inp ? inp.value : ui.xpathInput;
+        postXmlJson('/api/xml/xpath', { date: state.activeDate, xpath: ui.xpathInput }).then(function (result) {
+          ui.xpathResult = { ok: result.ok, count: result.count, items: result.items || [] };
+          render();
+        }).catch(function (error) { ui.xpathResult = { ok: false, error: error.message }; render(); });
+      }
     }
   });
 

@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:element name="KhuVanDong">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="ChinhSachKinhDoanh">
+          <xs:complexType>
+            <xs:attribute name="tyLeCoc" use="required">
+              <xs:simpleType>
+                <xs:restriction base="xs:integer">
+                  <xs:minInclusive value="10" />
+                  <xs:maxInclusive value="100" />
+                </xs:restriction>
+              </xs:simpleType>
+            </xs:attribute>
+            <xs:attribute name="giuChoPhut" use="required">
+              <xs:simpleType>
+                <xs:restriction base="xs:integer">
+                  <xs:minInclusive value="5" />
+                  <xs:maxInclusive value="60" />
+                </xs:restriction>
+              </xs:simpleType>
+            </xs:attribute>
+            <xs:attribute name="huyHoanCocGio" use="required">
+              <xs:simpleType>
+                <xs:restriction base="xs:integer">
+                  <xs:minInclusive value="0" />
+                  <xs:maxInclusive value="168" />
+                </xs:restriction>
+              </xs:simpleType>
+            </xs:attribute>
+            <xs:attribute name="giamGiaDinhKy" type="xs:integer" use="required" />
+            <xs:attribute name="phuThuCuoiTuan" type="xs:integer" use="required" />
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="BangGiaCoBan">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="LoaiSan" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="ma" type="xs:string" use="required" />
+                  <xs:attribute name="thapDiem" use="required"><xs:simpleType><xs:restriction base="xs:decimal"><xs:minInclusive value="0" /></xs:restriction></xs:simpleType></xs:attribute>
+                  <xs:attribute name="caoDiem" use="required"><xs:simpleType><xs:restriction base="xs:decimal"><xs:minInclusive value="0" /></xs:restriction></xs:simpleType></xs:attribute>
+                  <xs:attribute name="gioVang" use="required"><xs:simpleType><xs:restriction base="xs:decimal"><xs:minInclusive value="0" /></xs:restriction></xs:simpleType></xs:attribute>
+                  <xs:attribute name="toiMuon" use="required"><xs:simpleType><xs:restriction base="xs:decimal"><xs:minInclusive value="0" /></xs:restriction></xs:simpleType></xs:attribute>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="DanhSachSan">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="San" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="ma" type="xs:string" use="required" />
+                  <xs:attribute name="ten" type="xs:string" use="required" />
+                  <xs:attribute name="loai" type="xs:string" use="required" />
+                  <xs:attribute name="laSanGhep" type="xs:boolean" use="required" />
+                  <xs:attribute name="ghepTu" type="xs:string" use="optional" />
+                  <xs:attribute name="hoatDong" type="xs:boolean" use="required" />
+                  <xs:attribute name="danhGia" use="optional"><xs:simpleType><xs:restriction base="xs:decimal"><xs:minInclusive value="0" /><xs:maxInclusive value="5" /></xs:restriction></xs:simpleType></xs:attribute>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="DanhSachKhungGio" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="KhungGio" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="ma" type="xs:string" use="required" />
+                  <xs:attribute name="batDau" type="xs:string" use="required" />
+                  <xs:attribute name="ketThuc" type="xs:string" use="required" />
+                  <xs:attribute name="nhomGia" type="xs:string" use="required" />
+                  <xs:attribute name="apDung" type="xs:string" use="required" />
+                  <xs:attribute name="giaSan5" use="optional"><xs:simpleType><xs:restriction base="xs:decimal"><xs:minInclusive value="0" /></xs:restriction></xs:simpleType></xs:attribute>
+                  <xs:attribute name="giaSan7" use="optional"><xs:simpleType><xs:restriction base="xs:decimal"><xs:minInclusive value="0" /></xs:restriction></xs:simpleType></xs:attribute>
+                  <xs:attribute name="giaSan11" use="optional"><xs:simpleType><xs:restriction base="xs:decimal"><xs:minInclusive value="0" /></xs:restriction></xs:simpleType></xs:attribute>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="ten" type="xs:string" use="required" />
+      <xs:attribute name="coSo" type="xs:string" use="required" />
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

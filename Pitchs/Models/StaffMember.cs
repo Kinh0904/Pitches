@@ -1,13 +1,15 @@
-namespace Pitchs.Models
+namespace FieldFootsApi.Models;
+
+/// <summary>
+/// Nhân sự vận hành / Admin (bảng StaffMembers).
+/// </summary>
+public class StaffMember
 {
-    public class StaffMember
-    {
-        private String staffMemberID { get; set; } = String.Empty;
-        private String userName { get; set; } = String.Empty;
-        private String email { get; set; } = String.Empty;
-        private String fullName { get; set; } = String.Empty;
-        private String role { get; set; } = String.Empty;
-        private String password { get; set; } = String.Empty;
-        private bool active { get; set; }
-    }
+    public string Id { get; set; } = string.Empty;
+    public string Username { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+    public string FullName { get; set; } = string.Empty;
+    public string Role { get; set; } = string.Empty;
+    public string Password { get; set; } = "123";
+    public bool Active { get; set; } = true;
 }

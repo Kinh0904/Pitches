@@ -1,13 +1,15 @@
-namespace Pitchs.Models
+namespace FieldFootsApi.Models;
+
+/// <summary>
+/// Chi tiết dịch vụ đặt trước online hoặc phát sinh tại sân (bảng BookingServices).
+/// </summary>
+public class BookingService
 {
-    public class BookingService
-    {
-        private int bookingServiceID { get; set; }
-        private String bookingID { get; set; } = String.Empty;
-        private String serviceID { get; set; } = String.Empty;
-        private String name { get; set; } = String.Empty;
-        private decimal price { get; set; }
-        private int qty { get; set; }
-        private String source { get; set; } = String.Empty;
-    }
+    public int Id { get; set; }
+    public string BookingId { get; set; } = string.Empty;
+    public string ServiceId { get; set; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
+    public decimal Price { get; set; }
+    public int Qty { get; set; }
+    public string Source { get; set; } = "ONLINE";
 }

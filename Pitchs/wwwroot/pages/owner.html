@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FieldFoots — Chủ sân &amp; Cấu hình (PitchPro Arena)</title>
+  <link rel="stylesheet" href="../css/common.css" />
+  <link rel="stylesheet" href="../css/owner.css" />
+</head>
+<body>
+  <svg class="svg-filters" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden;">
+    <defs>
+      <filter id="liquid-refraction">
+        <feTurbulence type="fractalNoise" baseFrequency="0.015" numOctaves="2" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="6" xChannelSelector="R" yChannelSelector="G" result="refracted" />
+        <feGaussianBlur in="refracted" stdDeviation="0.3" />
+      </filter>
+    </defs>
+  </svg>
+
+  <div class="stadium-bg" aria-hidden="true">
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+    <div class="glow-orb orb-3"></div>
+    <div class="pitch-grid-overlay"></div>
+  </div>
+
+  <div id="js-error-banner" class="error-banner" hidden></div>
+
+  <header id="top-nav" class="glass-nav"></header>
+  <div id="global-hold-bar" class="hold-banner" hidden></div>
+  <main id="app-root" class="app-container"></main>
+
+  <div id="modal-root"></div>
+  <div id="toast-root" class="toast-container"></div>
+
+  <script>
+    (function () {
+      function hienThiLoi(msg) {
+        var el = document.getElementById('js-error-banner');
+        if (!el) return;
+        el.hidden = false;
+        el.textContent = 'Lỗi Runtime: ' + msg;
+      }
+      window.addEventListener('error', function (e) { hienThiLoi((e && e.message) ? e.message : 'Lỗi script không xác định'); });
+      window.addEventListener('unhandledrejection', function (e) { hienThiLoi((e && e.reason) ? String(e.reason) : 'Unhandled promise rejection'); });
+    })();
+  </script>
+  <script defer src="../js/common.js"></script>
+  <script defer src="../js/owner.js"></script>
+</body>
+</html>

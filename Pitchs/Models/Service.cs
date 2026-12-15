@@ -1,12 +1,14 @@
-namespace Pitchs.Models
+namespace FieldFootsApi.Models;
+
+/// <summary>
+/// Dịch vụ đi kèm và tồn kho tại sân (bảng Services).
+/// </summary>
+public class Service
 {
-    public class Service
-    {
-        private String serviceID { get; set; } = String.Empty;
-        private String name { get; set; } = String.Empty;
-        private String unit { get; set; } = String.Empty;
-        private decimal price { get; set; }
-        private int stock { get; set; }
-        private bool active { get; set; }
-    }
+    public string Id { get; set; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
+    public string Unit { get; set; } = string.Empty;
+    public decimal Price { get; set; }
+    public int Stock { get; set; }
+    public bool Active { get; set; } = true;
 }

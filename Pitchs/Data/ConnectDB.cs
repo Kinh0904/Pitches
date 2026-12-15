@@ -1,24 +1,23 @@
-using Microsoft.Data.SqlClient;
+namespace FieldFootsApi.Data;
 
-namespace Pitchs.Data
+/// <summary>
+/// Quản lý chuỗi kết nối SQL Server đọc từ appsettings.json (tương tự Pitchs/Data/ConnectDB.cs).
+/// </summary>
+public class ConnectDB
 {
-    public class ConnectDB
+    public string ConnectionString { get; }
+
+    public ConnectDB(IConfiguration configuration)
     {
-        public string ConnectionString { get; }
+        ConnectionString = LayChuoiKetNoi(configuration);
+    }
 
-        public ConnectDB(IConfiguration configuration)
-        {
-            ConnectionString = configuration.GetConnectionString("DefaultConnection")
-                ?? throw new InvalidOperationException(
-                    "Connection string 'DefaultConnection' was not found.");
-        }
-
-        public SqlConnection CreateConnection() => new(ConnectionString);
-
-        public async Task TestConnectionAsync(CancellationToken cancellationToken = default)
-        {
-            await using var connection = CreateConnection();
-            await connection.OpenAsync(cancellationToken);
-        }
+    /// <summary>
+    /// Lấy chuỗi kết nối DefaultConnection từ cấu hình.
+    /// </summary>
+    public static string LayChuoiKetNoi(IConfiguration configuration)
+    {
+        return configuration.GetConnectionString("DefaultConnection")
+            ?? throw new InvalidOperationException("Không tìm thấy chuỗi kết nối 'DefaultConnection' trong appsettings.json.");
     }
 }

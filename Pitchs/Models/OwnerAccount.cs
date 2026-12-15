@@ -1,11 +1,13 @@
-namespace Pitchs.Models
+namespace FieldFootsApi.Models;
+
+/// <summary>
+/// Tài khoản Chủ sân (bảng OwnerAccounts).
+/// </summary>
+public class OwnerAccount
 {
-    public class OwnerAccount
-    {
-        private String ownerAccountID { get; set; } = String.Empty;
-        private String userName { get; set; } = String.Empty;
-        private String email { get; set; } = String.Empty;
-        private String fullName { get; set; } = String.Empty;
-        private String password { get; set; } = String.Empty;
-    }
+    public string Id { get; set; } = "OWN1";
+    public string Username { get; set; } = "owner";
+    public string Email { get; set; } = "owner@pitchpro.vn";
+    public string FullName { get; set; } = "Nguyễn Hoàng Nam";
+    public string Password { get; set; } = "123";
 }

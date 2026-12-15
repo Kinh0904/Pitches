@@ -15,6 +15,45 @@
     loginError: ''
   };
 
+  function postAuthRequest(path, body) {
+    return fetch(path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    }).then(function (response) {
+      return response.json().catch(function () { return {}; }).then(function (data) {
+        if (!response.ok || !data.ok) {
+          throw new Error(data.thongBao || 'Không thể kết nối dịch vụ đăng nhập.');
+        }
+        return data;
+      });
+    });
+  }
+
+  function rememberAuthenticatedAccount(role, account) {
+    if (!account || !account.id) throw new Error('API không trả về thông tin tài khoản hợp lệ.');
+
+    if (role === 'customer') {
+      account.password = '';
+      var userIndex = state.users.findIndex(function (item) { return item.id === account.id; });
+      if (userIndex >= 0) state.users[userIndex] = Object.assign(state.users[userIndex], account);
+      else state.users.push(account);
+      state.currentUserId = account.id;
+    } else if (role === 'admin') {
+      account.password = '';
+      var staffIndex = state.staff.findIndex(function (item) { return item.id === account.id; });
+      if (staffIndex >= 0) state.staff[staffIndex] = Object.assign(state.staff[staffIndex], account);
+      else state.staff.push(account);
+      state.currentStaffId = account.id;
+    } else if (role === 'owner') {
+      state.ownerAccount = account;
+    } else {
+      throw new Error('Vai trò tài khoản không được hỗ trợ.');
+    }
+
+    Store.saveState(state);
+  }
+
   function renderLoginPage() {
     var formHtml = '';
     if (ui.loginTab === 'signin') {
@@ -111,25 +150,25 @@
         var pwVal = pwEl ? pwEl.value : ui.loginPwInput;
         ui.loginIdInput = idVal;
         ui.loginPwInput = pwVal;
-        var res = Store.authenticate(state, idVal, pwVal);
-        if (!res.ok) {
-          ui.loginError = res.error;
+        ui.loginError = '';
+        if (!String(idVal || '').trim()) {
+          ui.loginError = 'Vui lòng nhập tài khoản hoặc email!';
           render();
           return;
         }
-        ui.loginError = '';
-        if (res.role === 'customer') {
-          state.currentUserId = res.account.id;
-          Store.saveState(state);
-          window.location.href = 'customer.html';
-        } else if (res.role === 'admin') {
-          state.currentStaffId = res.account.id;
-          Store.saveState(state);
-          window.location.href = 'admin.html';
-        } else if (res.role === 'owner') {
-          Store.saveState(state);
-          window.location.href = 'owner.html';
-        }
+        postAuthRequest('/api/auth/login', { identifier: idVal, password: pwVal })
+          .then(function (result) {
+            var auth = result.duLieu;
+            if (!auth) throw new Error('API không trả về kết quả đăng nhập.');
+            rememberAuthenticatedAccount(auth.role, auth.account);
+            if (auth.role === 'customer') window.location.href = '/customer';
+            else if (auth.role === 'admin') window.location.href = '/admin';
+            else if (auth.role === 'owner') window.location.href = '/owner';
+          })
+          .catch(function (error) {
+            ui.loginError = error.message || 'Đăng nhập thất bại.';
+            render();
+          });
       },
       submitRegisterPage: function () {
         var name = (document.getElementById('reg-name').value || '').trim() || 'Nguyễn Văn An';
@@ -142,21 +181,38 @@
           Common.showToast('Mã OTP không đúng (Nhập 123456)!', 'red');
           return;
         }
-        var newId = 'U_CUST_' + Date.now();
-        state.users.push({ id: newId, username: phone, name: name, phone: phone, email: email, teamName: team, password: pw, warnings: 0, locked: false });
-        state.currentUserId = newId;
-        Store.addLog(state, 'Notification Service', 'UC03', 'Đã xác thực OTP đăng ký tài khoản cho đội ' + team);
-        Store.saveState(state);
-        window.location.href = 'customer.html';
+        postAuthRequest('/api/auth/register', {
+          name: name,
+          teamName: team,
+          phone: phone,
+          email: email,
+          password: pw,
+          otp: otp
+        }).then(function (result) {
+          var account = result.duLieu;
+          if (!account) throw new Error('API không trả về tài khoản vừa đăng ký.');
+          account.password = '';
+          state.users.push(account);
+          state.currentUserId = account.id;
+          Store.addLog(state, 'Notification Service', 'UC03', 'Đã xác thực OTP đăng ký tài khoản cho đội ' + team);
+          Store.saveState(state);
+          window.location.href = '/customer';
+        }).catch(function (error) {
+          Common.showToast(error.message || 'Không thể tạo tài khoản.', 'red');
+        });
       },
       submitForgotPassword: function () {
         var fId = (document.getElementById('forgot-id').value || '').trim();
         if (!fId) { Common.showToast('Vui lòng nhập email hoặc SĐT!', 'red'); return; }
-        Store.addLog(state, 'Notification Service', 'UC04', 'Đã gửi hướng dẫn đặt lại mật khẩu tới ' + fId);
-        Store.saveState(state);
-        Common.showToast('Đã gửi liên kết khôi phục mật khẩu tới ' + fId + ' (UC04).');
-        ui.loginTab = 'signin';
-        render();
+        postAuthRequest('/api/auth/forgot-password', { identifier: fId }).then(function (result) {
+          Store.addLog(state, 'Notification Service', 'UC04', result.thongBao || ('Đã ghi nhận yêu cầu khôi phục cho ' + fId));
+          Store.saveState(state);
+          Common.showToast(result.thongBao || 'Đã ghi nhận yêu cầu khôi phục mật khẩu.');
+          ui.loginTab = 'signin';
+          render();
+        }).catch(function (error) {
+          Common.showToast(error.message || 'Không thể gửi yêu cầu khôi phục.', 'red');
+        });
       }
     }
   });

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:element name="HoaDonSanBong">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="CoSo">
+          <xs:complexType>
+            <xs:attribute name="ten" type="xs:string" use="required" />
+            <xs:attribute name="mst" type="xs:string" use="required" />
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="KhachHang">
+          <xs:complexType>
+            <xs:attribute name="ten" type="xs:string" use="required" />
+            <xs:attribute name="dienThoai" type="xs:string" use="optional" />
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="ThongTinSan">
+          <xs:complexType>
+            <xs:attribute name="maSan" type="xs:string" use="required" />
+            <xs:attribute name="tenSan" type="xs:string" use="required" />
+            <xs:attribute name="khungGio" type="xs:string" use="required" />
+            <xs:attribute name="tienSan" type="xs:decimal" use="required" />
+            <xs:attribute name="giamGia" type="xs:decimal" use="required" />
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="DichVu">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Muc" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="nguon" type="xs:string" use="required" />
+                  <xs:attribute name="ten" type="xs:string" use="required" />
+                  <xs:attribute name="soLuong" type="xs:integer" use="required" />
+                  <xs:attribute name="donGia" type="xs:decimal" use="required" />
+                  <xs:attribute name="thanhTien" type="xs:decimal" use="required" />
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="ThanhToan">
+          <xs:complexType>
+            <xs:attribute name="tongCong" type="xs:decimal" use="required" />
+            <xs:attribute name="daDatCoc" type="xs:decimal" use="required" />
+            <xs:attribute name="conPhaiThu" type="xs:decimal" use="required" />
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="maDon" type="xs:string" use="required" />
+      <xs:attribute name="ngayXuat" type="xs:string" use="required" />
+    </xs:complexType>
+  </xs:element>
+</xs:schema>
